@@ -325,13 +325,13 @@
     function load() {
         if (busy || playing) { return; }
         busy = true; status('Загрузка актуального расписания…');
-        HockeyData.downloadText(HockeyData.base + 'schedule_table.php?_=' + Date.now(), HockeyData.base, function (error, html) {
+        HockeyData.downloadText(HockeyData.base + 'schedule_table.php?_=' + Date.now(), HockeyData.base, function (error, html, origin) {
             busy = false;
             if (error) { status('Не удалось обновить: ' + (error.message || error.name)); return; }
             try { games = HockeyData.parseSchedule(html); }
             catch (parseError) { status(parseError.message); return; }
             selectedGame = null; playbackGame = null; activeLeagueKey = null;
-            render(); status(games.length + ' матчей · Обновлено ' + new Date().toLocaleTimeString()); focusFirst();
+            render(); status(games.length + (origin === 'snapshot' ? ' матчей · Сохранённая копия, прямой запрос не удался' : ' матчей · Прямое обновление ' + new Date().toLocaleTimeString())); focusFirst();
         });
     }
     function showPlayerBar() {

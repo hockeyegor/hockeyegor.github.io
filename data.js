@@ -236,13 +236,34 @@
                     callback(new Error('Этот источник требует серверный разбор и временно недоступен в версии GitHub Pages.'));
                     return function () {};
                 }
-                fetch('data/schedule.html?_=' + Date.now(), {cache:'no-store'})
+                var timer;
+                var timeout = new Promise(function (_, reject) {
+                    timer = setTimeout(function () { reject(new Error('Прямой запрос не ответил')); }, 12000);
+                });
+                var direct = fetch(url, {cache:'no-store', credentials:'omit'})
+                    .then(function (response) {
+                        if (!response.ok) { throw new Error('HTTP ' + response.status); }
+                        return response.arrayBuffer();
+                    })
+                    .then(function (buffer) {
+                        var html = decodeSchedule(new Uint8Array(buffer));
+                        if (!/id\s*=\s*['\"]gametable['\"]/i.test(html)) { throw new Error('Сайт не вернул расписание'); }
+                        return html;
+                    });
+                Promise.race([direct, timeout]).then(function (html) {
+                    clearTimeout(timer);
+                    if (!cancelled) { callback(null, html, 'direct'); }
+                }).catch(function () {
+                    clearTimeout(timer);
+                    if (cancelled) { return; }
+                    fetch('data/schedule.html?_=' + Date.now(), {cache:'no-store'})
                     .then(function (response) {
                         if (!response.ok) { throw new Error('Сервер вернул HTTP ' + response.status + '.'); }
                         return response.text();
                     })
-                    .then(function (text) { if (!cancelled) { callback(null, text); } })
+                    .then(function (text) { if (!cancelled) { callback(null, text, 'snapshot'); } })
                     .catch(function (error) { if (!cancelled) { callback(error); } });
+                });
                 return function () { cancelled = true; };
             }
             var endpoint = /^https:\/\/onhockey\.tv\/schedule_table\.php/i.test(url)
