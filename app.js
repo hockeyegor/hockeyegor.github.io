@@ -435,7 +435,6 @@
                 wcasterAutoSoundTimer = setTimeout(function () {
                     if (!playing || !wcasterActive) { return; }
                     try {
-                        element('webplayer').contentWindow.postMessage({type:'vjs_api', cmd:'setMode', cmd_p:JSON.stringify('setMaxMode')}, '*');
                         tryEmbeddedSound();
                         element('playerStatus').textContent = 'Wcaster: отправлена команда запуска со звуком.';
                     } catch (error) {}

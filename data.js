@@ -136,7 +136,9 @@
             if (!item || /^(?:width|height|iframe_width|iframe_height|autostart|muted|autostart_with_sound)=/i.test(item)) { return; }
             values.push(item);
         });
-        values.push('width=1920', 'height=1080', 'iframe_width=1920', 'iframe_height=1080', 'autostart=1', 'autostart_with_sound=true', 'muted=0');
+        var width = Math.max(1, Math.round(root.innerWidth || document.documentElement.clientWidth || 1280));
+        var height = Math.max(1, Math.round(root.innerHeight || document.documentElement.clientHeight || 720));
+        values.push('width=' + width, 'height=' + height, 'iframe_width=' + width, 'iframe_height=' + height, 'autostart=1', 'autostart_with_sound=true', 'muted=0');
         return url.replace(/^https:\/\/(?:www\.)?webcaster\.pro/i, 'https://www.webcaster.pro').split('?')[0] + '?' + values.join('&');
     }
     function resolveProvider(html, origin) {
