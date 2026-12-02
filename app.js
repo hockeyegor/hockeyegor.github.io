@@ -22,6 +22,7 @@
     var youtubeFocusTimer;
     var lastBackAt = 0;
     var playerMenuOpened = false;
+    var playerMenuHiddenManually = false;
     var embeddedAutoSoundTimer;
     var wcasterActive = false;
     var wcasterAutoSoundTimer;
@@ -335,17 +336,22 @@
             render(); status(games.length + (origin === 'snapshot' ? ' матчей · Сохранённая копия, обновление не удалось' : ' матчей · Обновлено ' + new Date().toLocaleTimeString())); focusFirst();
         });
     }
-    function showPlayerBar() {
+    function hidePlayerBar(manual) {
+        clearTimeout(hideTimer);
+        if (manual) { playerMenuHiddenManually = true; }
+        element('playerbar').className = 'dim';
+        element('playerTouchGuard').className = window.tizen ? 'hidden' : '';
+        playerMenuOpened = false;
+    }
+    function showPlayerBar(force) {
+        if (playerMenuHiddenManually && force !== true) { return; }
+        if (force === true) { playerMenuHiddenManually = false; }
         element('playerbar').className = '';
         element('playerTouchGuard').className = window.tizen ? 'hidden' : '';
         clearTimeout(hideTimer);
         hideTimer = setTimeout(function () {
             if (playing) {
-                element('playerbar').className = 'dim';
-                // Keep the transparent guard active in the browser build so
-                // the next tap opens our menu instead of the iframe player.
-                element('playerTouchGuard').className = window.tizen ? 'hidden' : '';
-                playerMenuOpened = false;
+                hidePlayerBar(false);
             }
         }, 7000);
     }
@@ -360,6 +366,7 @@
         clearInterval(embeddedAutoSoundTimer);
         embeddedAutoSoundTimer = null;
         playerMenuOpened = false;
+        playerMenuHiddenManually = false;
         if (vkPlayer) { vkPlayer.destroy(); vkPlayer = null; }
         if (youtubePlayer) { youtubePlayer.destroy(); youtubePlayer = null; }
         soundButton.className = 'hidden';
@@ -395,12 +402,12 @@
             catch (error) { playerError(error.message); }
             // YouTube is intentionally controlled through the host buttons;
             // never leave the TV remote focused inside the cross-origin iframe.
-            element('closePlayer').focus();
+            element('hidePlayerMenu').focus();
             clearInterval(youtubeFocusTimer);
             youtubeFocusTimer = setInterval(function () {
                 if (!playing || !youtubePlayer) { return; }
                 if (!element('playerbar').contains(document.activeElement)) {
-                    element('closePlayer').focus();
+                    element('hidePlayerMenu').focus();
                 }
             }, 350);
             return;
@@ -441,7 +448,7 @@
                     } catch (error) {}
                 }, 3000);
             }
-            if (playing) { soundButton.focus(); }
+            if (playing && !playerMenuHiddenManually) { element('hidePlayerMenu').focus(); }
             // Let the TV remote control the provider's own player. The
             // system Back event below returns control to our application.
             if (!youtube && !isVK && playing) {
@@ -459,7 +466,7 @@
             vkPlayer = HockeyVK.connect(element('webplayer'), function (message) {
                 element('playerStatus').textContent = message; showPlayerBar();
             });
-            vkPlayer.unmute(); soundButton.focus();
+            vkPlayer.unmute(); element('hidePlayerMenu').focus();
         } else {
             soundButton.className = '';
         }
@@ -555,7 +562,7 @@
         element('webplayer').className = 'hidden';
         element('playerTitle').textContent = selectedGame.title + ' · ' + source.label;
         element('playerStatus').textContent = 'Подключение к источнику…';
-        element('closePlayer').focus(); showPlayerBar();
+        element('hidePlayerMenu').focus(); showPlayerBar();
         if (/\.(m3u8|mp4|mpd)(\?|$)/i.test(source.url)) { direct(source.url, token); return; }
         var quickTarget = HockeyData.playerFromLink(source.url);
         if (quickTarget) {
@@ -619,8 +626,8 @@
         if (playing) {
             if (!playerMenuOpened) {
                 playerMenuOpened = true;
-                showPlayerBar();
-                element('closePlayer').focus();
+                showPlayerBar(true);
+                element('hidePlayerMenu').focus();
                 return;
             }
             returnToSources();
@@ -792,14 +799,16 @@
     element('help').onclick = function () { showModal('hockey.live · 0.1.56 beta', 'Стрелки — выбор матча и источника. OK — открыть. Назад — показать управление, ещё раз Назад — вернуться к источникам.\nРасписание загружается из подключённого источника данных. Время автоматически переведено из UTC в часовой пояс телевизора (' + HockeyData.timezoneLabel() + '). Если время неверное, проверьте дату, время и часовой пояс в настройках Samsung TV.\nУправление остаётся в панели приложения, чтобы кнопки Назад, звук и перезапуск работали на всех источниках.'); };
     element('dismiss').onclick = dismiss;
     element('exit').onclick = function () { if (window.tizen) { tizen.application.getCurrentApplication().exit(); } else { dismiss(); } };
+    element('hidePlayerMenu').onclick = function () { hidePlayerBar(true); };
     element('closePlayer').onclick = returnToSources;
     element('retryPlayer').onclick = function () { play(selectedSource); };
     element('togglePlayer').onclick = toggle;
     element('playerTouchGuard').onclick = function (event) {
         event.preventDefault();
         event.stopPropagation();
-        showPlayerBar();
-        element('closePlayer').focus();
+        playerMenuOpened = true;
+        showPlayerBar(true);
+        element('hidePlayerMenu').focus();
     };
     // Tizen delivers the hardware Back key at the application level even
     // when focus is inside a cross-origin iframe. Use it as the escape hatch
@@ -815,6 +824,13 @@
     document.addEventListener('keydown', function (event) {
         var key = event.keyCode;
         if (key === 10009 || key === 27 || key === 8) { event.preventDefault(); back(); return; }
+        if (playing && element('playerbar').className === 'dim' && (key === 13 || (key >= 37 && key <= 40))) {
+            event.preventDefault();
+            playerMenuOpened = true;
+            showPlayerBar(true);
+            element('hidePlayerMenu').focus();
+            return;
+        }
         if (playing && !youtubePlayer) { showPlayerBar(); }
         if (key >= 37 && key <= 40) { event.preventDefault(); move(key); }
         if (key === 13 && document.activeElement.tagName === 'BUTTON') { event.preventDefault(); document.activeElement.click(); }
