@@ -187,6 +187,7 @@
         sourceList.textContent = '';
         leagueButtons.textContent = '';
         element('list').className = selectedGame ? '' : 'league-list';
+        element('sourcePanel').parentNode.className = selectedGame ? 'tv-layout' : 'tv-layout schedule-view';
         element('sourcePanel').className = selectedGame ? 'selected' : '';
         if (selectedGame) {
             element('featuredKicker').textContent = '● LIVE · ' + selectedGame.league;
