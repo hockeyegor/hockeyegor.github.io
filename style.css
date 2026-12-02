@@ -2,6 +2,8 @@
  .league-button.active{outline:0;background:#64e6bc;color:#06151b;font-weight:700}.league-button:focus{outline:0;background:transparent;color:#d9e7f5;box-shadow:0 0 0 3px #64e6bc55}
  .selected-match{margin-top:4px;min-height:0;padding:24px;border:1px solid #31526f;border-radius:18px;background:linear-gradient(135deg,#1a3b59,#13263d 72%);display:flex;flex-direction:column;justify-content:center;overflow-wrap:break-word}.selected-match-kicker{margin:0 0 10px;color:#64e6bc;font-size:14px;letter-spacing:.08em;text-transform:uppercase}.selected-match h2{font-size:26px;line-height:1.2;margin:0 0 10px}.selected-match p:last-child{margin:0;color:#b8cadb;font-size:16px;line-height:1.4}
   #leagueNav{overflow-y:auto;scrollbar-width:none}#leagueNav::-webkit-scrollbar{display:none}
+.tv-layout{height:calc(100% - 56px)}
+#list{padding-bottom:12px}
 .tv-layout.schedule-view{grid-template-columns:220px minmax(0,1fr)}
 .schedule-view #sourcePanel{display:none}
 @media(max-width:1100px){.tv-layout.schedule-view{grid-template-columns:185px minmax(0,1fr)}}
@@ -19,7 +21,7 @@
 /* Phone layout: the TV three-column canvas becomes a readable single-column page. */
 @media (max-width: 700px) {
   html, body { min-height:100%; height:auto; overflow-x:hidden; overflow-y:auto; }
-  #app { min-height:100vh; height:auto; padding:16px 12px 54px; background:linear-gradient(160deg,#08111f,#101d31 70%,#162942); }
+  #app { min-height:100vh; height:auto; padding:16px 12px; background:linear-gradient(160deg,#08111f,#101d31 70%,#162942); }
   header { height:42px; margin-bottom:12px; }
   .brand { font-size:22px; letter-spacing:1.5px; }
   #clock { font-size:13px; }
@@ -65,7 +67,7 @@
   html, body { height:100%; overflow:hidden; }
   /* Android WebView can enlarge text in wide columns after rotation. */
   html, body, #app { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
-  #app { height:100%; min-height:0; padding:10px 20px 30px; }
+  #app { height:100%; min-height:0; padding:10px 20px; }
   header { height:30px; margin-bottom:8px; }
   .brand { font-size:22px; letter-spacing:1.5px; }
   #clock { font-size:13px; }
@@ -84,7 +86,7 @@
   #toolbar { position:relative; z-index:2; flex:0 0 34px; height:34px; margin:7px 0; min-height:34px; gap:5px; flex-wrap:nowrap; overflow:visible; }
   #toolbar button { flex:1 1 0; min-width:0; font-size:14px; padding:7px 5px; white-space:nowrap; }
   #adSlot { display:none; }
-  #list { position:relative; z-index:1; flex:1 1 auto; min-height:0; overflow-y:auto; padding-bottom:44px; }
+  #list { position:relative; z-index:1; flex:1 1 auto; min-height:0; overflow-y:auto; padding-bottom:12px; }
   .league-heading { font-size:18px; padding:7px 10px; margin-bottom:6px; }
   .card, .card:nth-child(even) { min-height:0; margin-bottom:6px; padding:9px 11px; }
   .card .meta { font-size:11px; margin-bottom:3px; }
