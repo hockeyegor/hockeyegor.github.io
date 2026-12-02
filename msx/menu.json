@@ -1,5 +1,6 @@
 {
   "headline": "hockey.live",
+  "cache": false,
   "menu": [
     {
       "label": "Открыть hockey.live",
@@ -12,7 +13,7 @@
               {
                 "layout": "0,0,12,6",
                 "label": "Открыть расписание матчей",
-                "action": "link:replace:https://hockeyegor.github.io/index.html?v=1.1.6"
+                "action": "link:replace:https://hockeyegor.github.io/launch.html"
               }
             ]
           }
