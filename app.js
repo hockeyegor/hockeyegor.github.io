@@ -353,7 +353,7 @@
             if (playing) {
                 hidePlayerBar(false);
             }
-        }, 7000);
+        }, 3500);
     }
     function stop() {
         generation += 1; playing = false; clearTimeout(hideTimer);
