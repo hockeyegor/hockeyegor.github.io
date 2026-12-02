@@ -331,7 +331,7 @@
             try { games = HockeyData.parseSchedule(html); }
             catch (parseError) { status(parseError.message); return; }
             selectedGame = null; playbackGame = null; activeLeagueKey = null;
-            render(); status(games.length + (origin === 'snapshot' ? ' матчей · Сохранённая копия, прямой запрос не удался' : ' матчей · Прямое обновление ' + new Date().toLocaleTimeString())); focusFirst();
+            render(); status(games.length + (origin === 'snapshot' ? ' матчей · Сохранённая копия, обновление не удалось' : ' матчей · ' + (origin === 'pages' ? 'Cloudflare' : 'Прямое обновление') + ' · ' + new Date().toLocaleTimeString())); focusFirst();
         });
     }
     function showPlayerBar() {

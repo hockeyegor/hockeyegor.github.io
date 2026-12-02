@@ -256,6 +256,26 @@
                 }).catch(function () {
                     clearTimeout(timer);
                     if (cancelled) { return; }
+                    var pagesTimer;
+                    var pagesTimeout = new Promise(function (_, reject) {
+                        pagesTimer = setTimeout(function () { reject(new Error('Cloudflare не ответил')); }, 12000);
+                    });
+                    var pagesRequest = fetch('https://hockey-live.pages.dev/api/schedule?_=' + Date.now(), {cache:'no-store', credentials:'omit'})
+                        .then(function (response) {
+                            if (!response.ok) { throw new Error('HTTP ' + response.status); }
+                            return response.arrayBuffer();
+                        })
+                        .then(function (buffer) {
+                            var html = decodeSchedule(new Uint8Array(buffer));
+                            if (!/id\s*=\s*['\"]gametable['\"]/i.test(html)) { throw new Error('Cloudflare не вернул расписание'); }
+                            return html;
+                        });
+                    Promise.race([pagesRequest, pagesTimeout]).then(function (html) {
+                        clearTimeout(pagesTimer);
+                        if (!cancelled) { callback(null, html, 'pages'); }
+                    }).catch(function () {
+                    clearTimeout(pagesTimer);
+                    if (cancelled) { return; }
                     fetch('data/schedule.html?_=' + Date.now(), {cache:'no-store'})
                     .then(function (response) {
                         if (!response.ok) { throw new Error('Сервер вернул HTTP ' + response.status + '.'); }
@@ -263,6 +283,7 @@
                     })
                     .then(function (text) { if (!cancelled) { callback(null, text, 'snapshot'); } })
                     .catch(function (error) { if (!cancelled) { callback(error); } });
+                    });
                 });
                 return function () { cancelled = true; };
             }
